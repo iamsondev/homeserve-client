@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useState } from "react";
 import { Home, LogOut, Menu, User, X } from "lucide-react";
 import { useCurrentUser, useLogout } from "@/hooks/use-auth";
@@ -44,13 +45,26 @@ export function Navbar() {
             <div className="h-9 w-24 animate-pulse rounded-md bg-muted" />
           ) : user ? (
             <div className="flex items-center gap-3">
-              <span className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground">
-                <User className="h-4 w-4 text-primary" />
+              <Link
+                href="/profile"
+                className="inline-flex items-center gap-2 text-sm font-medium text-foreground hover:text-primary"
+              >
+                {user.avatarUrl ? (
+                  <Image
+                    src={user.avatarUrl}
+                    alt={user.name}
+                    width={24}
+                    height={24}
+                    className="h-6 w-6 rounded-full object-cover"
+                  />
+                ) : (
+                  <User className="h-4 w-4 text-primary" />
+                )}
                 {user.name}
                 <span className="rounded bg-secondary px-1.5 py-0.5 text-xs text-muted-foreground">
                   {user.role}
                 </span>
-              </span>
+              </Link>
               <button
                 type="button"
                 onClick={handleLogout}
