@@ -24,7 +24,6 @@ export default function NewProviderServicePage() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [imageError, setImageError] = useState<string | null>(null);
   const [createdServiceId, setCreatedServiceId] = useState<string | null>(null);
-  const [createdServiceId, setCreatedServiceId] = useState<string | null>(null);
 
   useEffect(() => {
     return () => {
