@@ -2,6 +2,7 @@
 
 import { useParams } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowLeft, CalendarCheck, Clock, Tag, User } from "lucide-react";
 import { useService } from "@/hooks/use-services";
 import { useCurrentUser } from "@/hooks/use-auth";
@@ -66,6 +67,17 @@ export default function ServiceDetailPage() {
       </Link>
 
       <div className="mt-6 rounded-lg border bg-card p-6 shadow-sm sm:p-8">
+        {service.imageUrl && (
+          <div className="relative mb-6 aspect-[16/9] w-full overflow-hidden rounded-lg bg-muted">
+            <Image
+              src={service.imageUrl}
+              alt={service.title}
+              fill
+              sizes="(max-width: 896px) 100vw, 896px"
+              className="object-cover"
+            />
+          </div>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
             <Tag className="h-3.5 w-3.5" />
