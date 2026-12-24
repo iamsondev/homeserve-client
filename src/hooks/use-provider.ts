@@ -54,6 +54,16 @@ export function useMyServices(params: ServiceQueryParams = {}) {
   });
 }
 
+function triggerServiceRevalidation(serviceId?: string) {
+  fetch("/api/revalidate/services", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ serviceId }),
+  }).catch(() => {
+    // Non-blocking ISR revalidation
+  });
+}
+
 export function useCreateService() {
   const qc = useQueryClient();
   return useMutation({
@@ -62,9 +72,10 @@ export function useCreateService() {
         method: "POST",
         body: JSON.stringify(values),
       }),
-    onSuccess: () => {
+    onSuccess: (res) => {
       qc.invalidateQueries({ queryKey: ["services", "my"] });
       qc.invalidateQueries({ queryKey: ["dashboard", "provider"] });
+      triggerServiceRevalidation(res?.data?.service?.id);
     },
   });
 }
@@ -87,6 +98,7 @@ export function useUpdateService() {
       qc.invalidateQueries({ queryKey: ["service", id] });
       qc.invalidateQueries({ queryKey: ["services", "my"] });
       qc.invalidateQueries({ queryKey: ["dashboard", "provider"] });
+      triggerServiceRevalidation(id);
     },
   });
 }
@@ -98,9 +110,10 @@ export function useDeleteService() {
       apiFetch<{ success: boolean; message?: string }>(`/services/${id}`, {
         method: "DELETE",
       }),
-    onSuccess: () => {
+    onSuccess: (_, id) => {
       qc.invalidateQueries({ queryKey: ["services", "my"] });
       qc.invalidateQueries({ queryKey: ["dashboard", "provider"] });
+      triggerServiceRevalidation(id);
     },
   });
 }
@@ -151,6 +164,7 @@ export function useUploadServiceImage() {
       qc.invalidateQueries({ queryKey: ["service", id] });
       qc.invalidateQueries({ queryKey: ["services", "my"] });
       qc.invalidateQueries({ queryKey: ["services"] });
+      triggerServiceRevalidation(id);
     },
   });
 }
@@ -166,6 +180,7 @@ export function useRemoveServiceImage() {
       qc.invalidateQueries({ queryKey: ["service", id] });
       qc.invalidateQueries({ queryKey: ["services", "my"] });
       qc.invalidateQueries({ queryKey: ["services"] });
+      triggerServiceRevalidation(id);
     },
   });
 }

@@ -1,36 +1,21 @@
-"use client";
-
-import { useParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, CalendarCheck, Clock, Tag, User } from "lucide-react";
-import { useService } from "@/hooks/use-services";
-import { useCurrentUser } from "@/hooks/use-auth";
-import { BookingForm } from "@/components/bookings/booking-form";
+import { ArrowLeft, Clock, Tag, User } from "lucide-react";
+import { getPublicServiceById } from "@/lib/server-services";
+import { ServiceBookingSection } from "@/components/services/service-booking-section";
 
-export default function ServiceDetailPage() {
-  const params = useParams<{ id: string }>();
-  const serviceId = params?.id ?? "";
-  const { data, isLoading, isError, error } = useService(serviceId);
-  const { data: user } = useCurrentUser();
+export const revalidate = 120;
+export const dynamicParams = true;
 
-  const service = data?.data?.service;
+export default async function ServiceDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const service = await getPublicServiceById(id, 120);
 
-  if (isLoading) {
-    return (
-      <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
-        <div className="h-5 w-32 animate-pulse rounded bg-muted" />
-        <div className="mt-6 rounded-lg border bg-card p-6 sm:p-8">
-          <div className="h-6 w-24 animate-pulse rounded-full bg-muted" />
-          <div className="mt-4 h-8 w-2/3 animate-pulse rounded bg-muted" />
-          <div className="mt-6 h-24 w-full animate-pulse rounded bg-muted" />
-          <div className="mt-8 h-11 w-48 animate-pulse rounded-md bg-muted" />
-        </div>
-      </main>
-    );
-  }
-
-  if (isError || !service) {
+  if (!service) {
     return (
       <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
         <Link
@@ -45,16 +30,12 @@ export default function ServiceDetailPage() {
             Service not found
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {error instanceof Error
-              ? error.message
-              : "The requested service could not be loaded."}
+            The requested service could not be loaded.
           </p>
         </div>
       </main>
     );
   }
-
-  const loginRedirectUrl = `/login?redirect=${encodeURIComponent(`/services/${service.id}`)}`;
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
@@ -114,28 +95,7 @@ export default function ServiceDetailPage() {
           </p>
         </div>
 
-        <div className="mt-8 border-t pt-6">
-          {user?.role === "CUSTOMER" ? (
-            <BookingForm serviceId={service.id} />
-          ) : user ? (
-            <p className="text-sm text-muted-foreground">
-              Only customer accounts can book services.
-            </p>
-          ) : (
-            <>
-              <Link
-                href={loginRedirectUrl}
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-              >
-                <CalendarCheck className="h-4 w-4" />
-                Book This Service
-              </Link>
-              <p className="mt-2 text-xs text-muted-foreground">
-                Sign in to schedule your booking and proceed to payment.
-              </p>
-            </>
-          )}
-        </div>
+        <ServiceBookingSection serviceId={service.id} />
       </div>
     </main>
   );
