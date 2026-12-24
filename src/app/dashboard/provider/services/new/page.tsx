@@ -81,12 +81,6 @@ export default function NewProviderServicePage() {
     router.push("/dashboard/provider/services");
   };
 
-  const handleRetryImageUpload = async () => {
-    if (!createdServiceId || !selectedFile) return;
-    await uploadImage.mutateAsync({ id: createdServiceId, file: selectedFile });
-    router.push("/dashboard/provider/services");
-  };
-
   const isPending = createService.isPending || uploadImage.isPending;
   const activeError = createService.error || uploadImage.error;
 
