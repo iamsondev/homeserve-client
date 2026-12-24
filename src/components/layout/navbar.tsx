@@ -64,7 +64,7 @@ export function Navbar() {
           <span>HomeServe</span>
         </Link>
 
-        <nav className="hidden items-center gap-5 md:flex">
+        <nav className="hidden items-center gap-5 lg:flex">
           {PUBLIC_LINKS.map((item) => (
             <Link
               key={item.href}
@@ -146,7 +146,7 @@ export function Navbar() {
         <button
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
-          className="inline-flex items-center justify-center rounded-md p-2 text-muted-foreground hover:bg-secondary hover:text-foreground md:hidden"
+          className="inline-flex items-center justify-center rounded-md p-2 text-muted-foreground hover:bg-secondary hover:text-foreground lg:hidden"
           aria-label="Toggle navigation menu"
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -154,7 +154,7 @@ export function Navbar() {
       </div>
 
       {mobileOpen && (
-        <div className="border-t bg-background px-4 py-4 md:hidden">
+        <div className="border-t bg-background px-4 py-4 lg:hidden">
           <div className="flex flex-col gap-3">
             {PUBLIC_LINKS.map((item) => (
               <Link
