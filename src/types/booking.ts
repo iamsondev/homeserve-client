@@ -53,10 +53,12 @@ export interface BookingDetailResponse {
 export interface CustomerDashboardResponse {
   success: boolean;
   data: {
-    totalBookings: number;
-    byStatus: Record<BookingStatus, number>;
-    totalPaid?: number;
-    totalSpent?: number;
+    stats: {
+      totalBookings: number;
+      pendingBookings: number;
+      completedBookings: number;
+      totalPaidAmount: number;
+    };
     recentBookings: Booking[];
   };
 }

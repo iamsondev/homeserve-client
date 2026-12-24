@@ -19,10 +19,11 @@ import type { ServiceFormValues } from "@/lib/validations/service";
 export interface ProviderDashboardResponse {
   success: boolean;
   data: {
-    totalServices: number;
-    activeServices?: number;
-    totalBookings: number;
-    byStatus: Record<BookingStatus, number>;
+    stats: {
+      servicesCount: number;
+      bookingCountsByStatus: Record<BookingStatus, number>;
+      totalVerifiedEarnings: number;
+    };
     recentBookings: Booking[];
   };
 }

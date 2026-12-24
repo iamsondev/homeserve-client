@@ -7,7 +7,10 @@ import { BookingStatusBadge } from "@/components/bookings/booking-status-badge";
 
 export default function ProviderDashboardPage() {
   const { data, isLoading, isError, error } = useProviderDashboard();
-  const stats = data?.data;
+  const dashboard = data?.data;
+  const stats = dashboard?.stats;
+  const counts = stats?.bookingCountsByStatus;
+  const recentBookings = dashboard?.recentBookings ?? [];
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -44,14 +47,7 @@ export default function ProviderDashboardPage() {
                 <span>Total Services</span>
                 <Briefcase className="h-4 w-4 text-primary" />
               </div>
-              <p className="mt-2 text-2xl font-bold">{stats.totalServices}</p>
-            </div>
-            <div className="rounded-lg border bg-card p-5 shadow-sm">
-              <div className="flex items-center justify-between text-sm text-muted-foreground">
-                <span>Total Bookings</span>
-                <Calendar className="h-4 w-4 text-primary" />
-              </div>
-              <p className="mt-2 text-2xl font-bold">{stats.totalBookings}</p>
+              <p className="mt-2 text-2xl font-bold">{stats.servicesCount ?? 0}</p>
             </div>
             <div className="rounded-lg border bg-card p-5 shadow-sm">
               <div className="flex items-center justify-between text-sm text-muted-foreground">
@@ -59,7 +55,7 @@ export default function ProviderDashboardPage() {
                 <Calendar className="h-4 w-4 text-blue-600" />
               </div>
               <p className="mt-2 text-2xl font-bold">
-                {stats.byStatus.PAID + stats.byStatus.APPROVED}
+                {(counts?.PAID ?? 0) + (counts?.APPROVED ?? 0)}
               </p>
             </div>
             <div className="rounded-lg border bg-card p-5 shadow-sm">
@@ -67,7 +63,16 @@ export default function ProviderDashboardPage() {
                 <span>Completed</span>
                 <CheckCircle2 className="h-4 w-4 text-green-600" />
               </div>
-              <p className="mt-2 text-2xl font-bold">{stats.byStatus.COMPLETED}</p>
+              <p className="mt-2 text-2xl font-bold">{counts?.COMPLETED ?? 0}</p>
+            </div>
+            <div className="rounded-lg border bg-card p-5 shadow-sm">
+              <div className="flex items-center justify-between text-sm text-muted-foreground">
+                <span>Verified Earnings</span>
+                <Calendar className="h-4 w-4 text-primary" />
+              </div>
+              <p className="mt-2 text-2xl font-bold">
+                ৳{Number(stats.totalVerifiedEarnings ?? 0).toLocaleString()}
+              </p>
             </div>
           </div>
 
@@ -84,13 +89,13 @@ export default function ProviderDashboardPage() {
               </Link>
             </div>
 
-            {stats.recentBookings.length === 0 ? (
+            {recentBookings.length === 0 ? (
               <div className="mt-4 rounded-lg border bg-card p-8 text-center text-sm text-muted-foreground">
                 No bookings received yet.
               </div>
             ) : (
               <div className="mt-4 divide-y rounded-lg border bg-card">
-                {stats.recentBookings.map((booking) => (
+                {recentBookings.map((booking) => (
                   <div
                     key={booking.id}
                     className="flex flex-wrap items-center justify-between gap-4 p-4"

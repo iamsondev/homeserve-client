@@ -7,7 +7,9 @@ import { BookingStatusBadge } from "@/components/bookings/booking-status-badge";
 
 export default function CustomerDashboardPage() {
   const { data, isLoading, isError, error } = useCustomerDashboard();
-  const stats = data?.data;
+  const dashboard = data?.data;
+  const stats = dashboard?.stats;
+  const recentBookings = dashboard?.recentBookings ?? [];
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -44,22 +46,22 @@ export default function CustomerDashboardPage() {
                 <span>Total Bookings</span>
                 <Calendar className="h-4 w-4 text-primary" />
               </div>
-              <p className="mt-2 text-2xl font-bold">{stats.totalBookings}</p>
+              <p className="mt-2 text-2xl font-bold">{stats.totalBookings ?? 0}</p>
             </div>
             <div className="rounded-lg border bg-card p-5 shadow-sm">
               <div className="flex items-center justify-between text-sm text-muted-foreground">
                 <span>Pending Payment</span>
                 <Clock className="h-4 w-4 text-yellow-600" />
               </div>
-              <p className="mt-2 text-2xl font-bold">{stats.byStatus.PENDING}</p>
+              <p className="mt-2 text-2xl font-bold">{stats.pendingBookings ?? 0}</p>
             </div>
             <div className="rounded-lg border bg-card p-5 shadow-sm">
               <div className="flex items-center justify-between text-sm text-muted-foreground">
-                <span>Active (Paid / Approved)</span>
+                <span>Total Paid</span>
                 <Clock className="h-4 w-4 text-blue-600" />
               </div>
               <p className="mt-2 text-2xl font-bold">
-                {stats.byStatus.PAID + stats.byStatus.APPROVED}
+                ৳{Number(stats.totalPaidAmount ?? 0).toLocaleString()}
               </p>
             </div>
             <div className="rounded-lg border bg-card p-5 shadow-sm">
@@ -67,7 +69,7 @@ export default function CustomerDashboardPage() {
                 <span>Completed</span>
                 <CheckCircle2 className="h-4 w-4 text-green-600" />
               </div>
-              <p className="mt-2 text-2xl font-bold">{stats.byStatus.COMPLETED}</p>
+              <p className="mt-2 text-2xl font-bold">{stats.completedBookings ?? 0}</p>
             </div>
           </div>
 
@@ -84,13 +86,13 @@ export default function CustomerDashboardPage() {
               </Link>
             </div>
 
-            {stats.recentBookings.length === 0 ? (
+            {recentBookings.length === 0 ? (
               <div className="mt-4 rounded-lg border bg-card p-8 text-center text-sm text-muted-foreground">
                 You haven&apos;t made any bookings yet.
               </div>
             ) : (
               <div className="mt-4 divide-y rounded-lg border bg-card">
-                {stats.recentBookings.map((booking) => (
+                {recentBookings.map((booking) => (
                   <Link
                     key={booking.id}
                     href={`/dashboard/customer/bookings/${booking.id}`}
