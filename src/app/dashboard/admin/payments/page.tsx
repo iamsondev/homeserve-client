@@ -25,7 +25,7 @@ export default function AdminPaymentsPage() {
             Payment Records
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Monitor SSLCommerz transactions and payment statuses.
+            Monitor Stripe transactions and payment statuses.
           </p>
         </div>
 

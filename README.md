@@ -15,11 +15,11 @@ Frontend application for the **HomeServe** home-services booking platform. Built
 - **Authentication**: Email/password registration and login, Google Sign-In (Google Identity Services), and HttpOnly cookie session management via `/api/v1/auth/me` with `credentials: "include"`.
 - **Public Marketplace**: Home page, service search, category filtering, sorting, pagination, and service details.
 - **Role-Based Dashboards**:
-  - **Customer** (`/dashboard/customer`): Overview, booking creation, booking history, cancellation, SSLCommerz payment initiation, and payment history.
+  - **Customer** (`/dashboard/customer`): Overview, booking creation, booking history, cancellation, Stripe payment initiation, and payment history.
   - **Service Provider** (`/dashboard/provider`): Overview, service CRUD, Cloudinary service image upload/replacement/deletion, and booking lifecycle transitions (`PAID` → `APPROVED` → `COMPLETED` / `CANCELLED`).
   - **Admin** (`/dashboard/admin`): Platform statistics, user management (role updates, block/unblock), services, bookings, and payment records.
 - **User Avatar Management** (`/profile`): Upload, preview, replace, and delete profile avatars for `CUSTOMER` and `SERVICE_PROVIDER` accounts.
-- **SSLCommerz Payments**: Server-initiated checkout redirect and authoritative verification on `/payment/{success,fail,cancel}` (and `/payments/{success,fail,cancel}`).
+- **Stripe Payments**: Server-initiated checkout redirect and authoritative verification on `/payment/{success,fail,cancel}` (and `/payments/{success,fail,cancel}`).
 
 ## Rendering & Caching (ISR)
 
