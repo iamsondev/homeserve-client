@@ -7,6 +7,7 @@ export interface AuthUser {
   role: Role;
   phone?: string | null;
   address?: string | null;
+  avatarUrl?: string | null;
   isBlocked?: boolean;
 }
 

@@ -13,6 +13,8 @@ export interface Service {
   price: number | string;
   durationMinutes: number;
   isActive: boolean;
+  imageUrl?: string | null;
+  imagePublicId?: string | null;
   providerId: string;
   createdAt: string;
   updatedAt: string;
