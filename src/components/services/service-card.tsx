@@ -1,14 +1,16 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Clock, ImageIcon, User } from "lucide-react";
+import { MotionCard } from "@/components/ui/motion-card";
 import type { Service } from "@/types/service";
 
 export function ServiceCard({ service }: { service: Service }) {
   return (
-    <Link
-      href={`/services/${service.id}`}
-      className="group flex flex-col justify-between overflow-hidden rounded-lg border bg-card shadow-sm transition-all hover:border-primary/40 hover:shadow-md"
-    >
+    <MotionCard className="h-full">
+      <Link
+        href={`/services/${service.id}`}
+        className="group flex h-full flex-col justify-between overflow-hidden rounded-lg border bg-card shadow-sm transition-shadow hover:border-primary/40 hover:shadow-md"
+      >
       <div>
         <div className="relative aspect-[16/9] w-full overflow-hidden bg-muted">
           {service.imageUrl ? (
@@ -56,6 +58,7 @@ export function ServiceCard({ service }: { service: Service }) {
           </span>
         )}
       </div>
-    </Link>
+      </Link>
+    </MotionCard>
   );
 }
