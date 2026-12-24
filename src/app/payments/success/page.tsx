@@ -1,22 +1,52 @@
 "use client";
 
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { useMyPayments } from "@/hooks/use-payments";
+import { apiFetch } from "@/lib/api";
 
 function PaymentSuccessContent() {
   const searchParams = useSearchParams();
   const tranId = searchParams.get("tran_id");
+  const sessionId = searchParams.get("session_id");
   const qc = useQueryClient();
+  const [verifying, setVerifying] = useState(Boolean(sessionId));
+  const [verifyError, setVerifyError] = useState<string | null>(null);
 
   useEffect(() => {
-    qc.invalidateQueries({ queryKey: ["payments", "my"] });
-    qc.invalidateQueries({ queryKey: ["bookings", "my"] });
-    qc.invalidateQueries({ queryKey: ["dashboard", "customer"] });
-  }, [qc]);
+    let active = true;
+
+    async function verify() {
+      if (sessionId) {
+        try {
+          await apiFetch("/payments/stripe/verify", {
+            method: "POST",
+            body: JSON.stringify({ sessionId }),
+          });
+        } catch (err) {
+          if (active) {
+            setVerifyError(
+              err instanceof Error ? err.message : "Payment verification failed"
+            );
+          }
+        } finally {
+          if (active) setVerifying(false);
+        }
+      }
+
+      qc.invalidateQueries({ queryKey: ["payments", "my"] });
+      qc.invalidateQueries({ queryKey: ["bookings", "my"] });
+      qc.invalidateQueries({ queryKey: ["dashboard", "customer"] });
+    }
+
+    void verify();
+    return () => {
+      active = false;
+    };
+  }, [qc, sessionId]);
 
   const { data, isLoading } = useMyPayments({ page: 1, limit: 20 });
   const matched = tranId
@@ -33,10 +63,12 @@ function PaymentSuccessContent() {
           Payment Processed
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          {isLoading ? (
+          {verifying || isLoading ? (
             <span className="inline-flex items-center gap-1.5">
               <Loader2 className="h-4 w-4 animate-spin" /> Verifying status with server...
             </span>
+          ) : verifyError ? (
+            <span className="text-destructive">{verifyError}</span>
           ) : matched ? (
             <>
               Transaction <span className="font-mono font-medium">{matched.tranId}</span>{" "}
