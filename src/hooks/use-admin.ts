@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { apiFetch } from "@/lib/api";
 import type { PaginationMeta, Role } from "@/types";
 import type { AuthUser } from "@/types/auth";
@@ -82,6 +83,10 @@ export function useUpdateUserRole() {
       }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin", "users"] });
+      toast.success("User role updated");
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : "Failed to update role");
     },
   });
 }
@@ -94,8 +99,12 @@ export function useUpdateUserBlockStatus() {
         method: "PATCH",
         body: JSON.stringify({ isBlocked }),
       }),
-    onSuccess: () => {
+    onSuccess: (_, { isBlocked }) => {
       qc.invalidateQueries({ queryKey: ["admin", "users"] });
+      toast.success(isBlocked ? "User blocked" : "User unblocked");
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : "Failed to update user status");
     },
   });
 }

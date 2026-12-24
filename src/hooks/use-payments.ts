@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { apiFetch } from "@/lib/api";
 import type { PaginationMeta } from "@/types";
 import type { PaymentRecord } from "@/hooks/use-admin";
@@ -33,6 +34,10 @@ export function useInitiatePayment() {
       qc.invalidateQueries({ queryKey: ["payments", "my"] });
       qc.invalidateQueries({ queryKey: ["bookings", "my"] });
       qc.invalidateQueries({ queryKey: ["dashboard", "customer"] });
+      toast.success("Redirecting to payment gateway...");
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : "Payment initiation failed");
     },
   });
 }

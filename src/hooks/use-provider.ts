@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { apiFetch } from "@/lib/api";
 import type {
   Booking,
@@ -77,6 +78,10 @@ export function useCreateService() {
       qc.invalidateQueries({ queryKey: ["services", "my"] });
       qc.invalidateQueries({ queryKey: ["dashboard", "provider"] });
       triggerServiceRevalidation(res?.data?.service?.id);
+      toast.success("Service created successfully");
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : "Failed to create service");
     },
   });
 }
@@ -100,6 +105,10 @@ export function useUpdateService() {
       qc.invalidateQueries({ queryKey: ["services", "my"] });
       qc.invalidateQueries({ queryKey: ["dashboard", "provider"] });
       triggerServiceRevalidation(id);
+      toast.success("Service updated");
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : "Failed to update service");
     },
   });
 }
@@ -115,6 +124,10 @@ export function useDeleteService() {
       qc.invalidateQueries({ queryKey: ["services", "my"] });
       qc.invalidateQueries({ queryKey: ["dashboard", "provider"] });
       triggerServiceRevalidation(id);
+      toast.success("Service deleted");
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : "Failed to delete service");
     },
   });
 }

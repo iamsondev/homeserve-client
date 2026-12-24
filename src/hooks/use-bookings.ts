@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { apiFetch } from "@/lib/api";
 import type {
   BookingDetailResponse,
@@ -58,6 +59,10 @@ export function useCreateBooking() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["bookings", "my"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard", "customer"] });
+      toast.success("Booking created successfully");
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : "Failed to create booking");
     },
   });
 }
@@ -73,6 +78,10 @@ export function useCancelBooking() {
       queryClient.invalidateQueries({ queryKey: ["booking", id] });
       queryClient.invalidateQueries({ queryKey: ["bookings", "my"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard", "customer"] });
+      toast.success("Booking cancelled");
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : "Failed to cancel booking");
     },
   });
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { apiFetch, ApiError } from "@/lib/api";
 import type { AuthResponse, LogoutResponse } from "@/types/auth";
 import type { LoginFormValues, RegisterFormValues } from "@/lib/validations/auth";
@@ -36,6 +37,10 @@ export function useLogin() {
       }),
     onSuccess: (res) => {
       queryClient.setQueryData(AUTH_ME_KEY, res.data.user);
+      toast.success("Logged in successfully");
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : "Login failed");
     },
   });
 }
@@ -58,6 +63,10 @@ export function useRegister() {
     },
     onSuccess: (res) => {
       queryClient.setQueryData(AUTH_ME_KEY, res.data.user);
+      toast.success("Account created successfully");
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : "Registration failed");
     },
   });
 }
@@ -72,6 +81,10 @@ export function useGoogleLogin() {
       }),
     onSuccess: (res) => {
       queryClient.setQueryData(AUTH_ME_KEY, res.data.user);
+      toast.success("Signed in with Google");
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : "Google login failed");
     },
   });
 }
@@ -86,6 +99,10 @@ export function useDemoLogin() {
       }),
     onSuccess: (res) => {
       queryClient.setQueryData(AUTH_ME_KEY, res.data.user);
+      toast.success("Demo login successful");
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : "Demo login failed");
     },
   });
 }
@@ -99,6 +116,10 @@ export function useLogout() {
       }),
     onSuccess: () => {
       queryClient.setQueryData(AUTH_ME_KEY, null);
+      toast.success("Logged out");
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : "Logout failed");
     },
   });
 }
@@ -116,6 +137,10 @@ export function useUploadAvatar() {
     },
     onSuccess: (res) => {
       queryClient.setQueryData(AUTH_ME_KEY, res.data.user);
+      toast.success("Profile avatar updated");
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : "Avatar upload failed");
     },
   });
 }
@@ -129,6 +154,10 @@ export function useRemoveAvatar() {
       }),
     onSuccess: (res) => {
       queryClient.setQueryData(AUTH_ME_KEY, res.data.user);
+      toast.success("Profile avatar removed");
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : "Failed to remove avatar");
     },
   });
 }
