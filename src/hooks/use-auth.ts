@@ -76,6 +76,20 @@ export function useGoogleLogin() {
   });
 }
 
+export function useDemoLogin() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (role: "CUSTOMER" | "SERVICE_PROVIDER" | "ADMIN") =>
+      apiFetch<AuthResponse>("/auth/demo-login", {
+        method: "POST",
+        body: JSON.stringify({ role }),
+      }),
+    onSuccess: (res) => {
+      queryClient.setQueryData(AUTH_ME_KEY, res.data.user);
+    },
+  });
+}
+
 export function useLogout() {
   const queryClient = useQueryClient();
   return useMutation({

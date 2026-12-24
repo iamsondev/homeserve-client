@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { loginSchema, type LoginFormValues } from "@/lib/validations/auth";
-import { useGoogleLogin, useLogin } from "@/hooks/use-auth";
+import { useDemoLogin, useGoogleLogin, useLogin } from "@/hooks/use-auth";
 import { GoogleSignInButton } from "@/components/auth/google-signin-button";
 
 function getSafeRedirect(raw: string | null): string {
@@ -34,6 +34,7 @@ function LoginForm() {
 
   const loginMutation = useLogin();
   const googleMutation = useGoogleLogin();
+  const demoMutation = useDemoLogin();
 
   const {
     register,
@@ -63,8 +64,31 @@ function LoginForm() {
     });
   };
 
-  const activeError = loginMutation.error || googleMutation.error;
-  const isPending = loginMutation.isPending || googleMutation.isPending;
+  const handleDemoLogin = (role: "CUSTOMER" | "SERVICE_PROVIDER" | "ADMIN") => {
+    setSuccessMsg(null);
+    const dashboardByRole: Record<
+      "CUSTOMER" | "SERVICE_PROVIDER" | "ADMIN",
+      string
+    > = {
+      CUSTOMER: "/dashboard/customer",
+      SERVICE_PROVIDER: "/dashboard/provider",
+      ADMIN: "/dashboard/admin",
+    };
+
+    demoMutation.mutate(role, {
+      onSuccess: () => {
+        setSuccessMsg("Demo login successful. Redirecting...");
+        router.push(redirectTo !== "/" ? redirectTo : dashboardByRole[role]);
+      },
+    });
+  };
+
+  const activeError =
+    loginMutation.error || googleMutation.error || demoMutation.error;
+  const isPending =
+    loginMutation.isPending ||
+    googleMutation.isPending ||
+    demoMutation.isPending;
 
   return (
     <main className="flex min-h-[calc(100vh-8rem)] items-center justify-center px-4 py-12">
@@ -154,6 +178,41 @@ function LoginForm() {
         </div>
 
         <GoogleSignInButton onCredential={handleGoogleCredential} text="signin_with" />
+
+        <div className="mt-6 rounded-md border bg-secondary/30 p-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            Explore Demo
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Sign in with a configured demo account to preview role dashboards.
+          </p>
+          <div className="mt-3 grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              disabled={isPending}
+              onClick={() => handleDemoLogin("CUSTOMER")}
+              className="inline-flex h-8 items-center justify-center rounded-md border bg-background px-2 text-xs font-medium text-foreground transition-colors hover:bg-secondary disabled:opacity-50"
+            >
+              Customer
+            </button>
+            <button
+              type="button"
+              disabled={isPending}
+              onClick={() => handleDemoLogin("SERVICE_PROVIDER")}
+              className="inline-flex h-8 items-center justify-center rounded-md border bg-background px-2 text-xs font-medium text-foreground transition-colors hover:bg-secondary disabled:opacity-50"
+            >
+              Provider
+            </button>
+            <button
+              type="button"
+              disabled={isPending}
+              onClick={() => handleDemoLogin("ADMIN")}
+              className="inline-flex h-8 items-center justify-center rounded-md border bg-background px-2 text-xs font-medium text-foreground transition-colors hover:bg-secondary disabled:opacity-50"
+            >
+              Admin
+            </button>
+          </div>
+        </div>
 
         <p className="mt-6 text-center text-sm text-muted-foreground">
           Don&apos;t have an account?{" "}
