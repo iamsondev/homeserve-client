@@ -135,3 +135,37 @@ export function useUpdateBookingStatus() {
     },
   });
 }
+
+export function useUploadServiceImage() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, file }: { id: string; file: File }) => {
+      const formData = new FormData();
+      formData.append("image", file);
+      return apiFetch<ServiceDetailResponse>(`/services/${id}/image`, {
+        method: "POST",
+        body: formData,
+      });
+    },
+    onSuccess: (_, { id }) => {
+      qc.invalidateQueries({ queryKey: ["service", id] });
+      qc.invalidateQueries({ queryKey: ["services", "my"] });
+      qc.invalidateQueries({ queryKey: ["services"] });
+    },
+  });
+}
+
+export function useRemoveServiceImage() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      apiFetch<ServiceDetailResponse>(`/services/${id}/image`, {
+        method: "DELETE",
+      }),
+    onSuccess: (_, id) => {
+      qc.invalidateQueries({ queryKey: ["service", id] });
+      qc.invalidateQueries({ queryKey: ["services", "my"] });
+      qc.invalidateQueries({ queryKey: ["services"] });
+    },
+  });
+}

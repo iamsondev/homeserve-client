@@ -88,3 +88,33 @@ export function useLogout() {
     },
   });
 }
+
+export function useUploadAvatar() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (file: File) => {
+      const formData = new FormData();
+      formData.append("image", file);
+      return apiFetch<AuthResponse>("/users/me/avatar", {
+        method: "PATCH",
+        body: formData,
+      });
+    },
+    onSuccess: (res) => {
+      queryClient.setQueryData(AUTH_ME_KEY, res.data.user);
+    },
+  });
+}
+
+export function useRemoveAvatar() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      apiFetch<AuthResponse>("/users/me/avatar", {
+        method: "DELETE",
+      }),
+    onSuccess: (res) => {
+      queryClient.setQueryData(AUTH_ME_KEY, res.data.user);
+    },
+  });
+}
